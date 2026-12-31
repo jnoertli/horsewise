@@ -15,6 +15,7 @@ export default function Login() {
       {err && <div className="err" role="alert">{err}</div>}
       <button className="btn" disabled={busy}>{busy ? 'Einen Moment…' : mode === 'signup' ? 'Konto erstellen' : 'Anmelden'}</button>
     </form>
+    {mode === 'login' && <a className="link" href="/forgot" style={{ display: 'inline-block' }}>Passwort vergessen?</a>}
     <button className="link" onClick={() => { setMode(mode === 'signup' ? 'login' : 'signup'); setErr(''); }}>{mode === 'signup' ? 'Ich habe schon ein Konto' : 'Neues Konto erstellen'}</button>
     <p className="small muted">Frühe Version. Beiträge sind Entwürfe und noch nicht tierärztlich geprüft. Produkte stammen von unseren Partnern EQX und Felix Bühler.</p>
   </main>;

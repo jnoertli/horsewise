@@ -33,6 +33,9 @@ On every start the app creates its tables, a session secret, and loads the sampl
 ## Not in this version
 Open creator uploads, native apps, in-app checkout (the flow is designed; build it after legal review), health records, comments.
 
+## Password reset
+Logged-in users can change their password in the Stall tab. "Passwort vergessen?" on the login page sends a single-use link (valid 60 minutes) by email through Resend. It stays off until you set `RESEND_API_KEY` and `MAIL_FROM` (a sender address on a domain verified in Resend) on the web service. Optional: `APP_URL` to force the link's base address.
+
 ## Products
 Real partner products live in `db/products.mjs`: 5 from EQX (eqx.vet) and 14 feed, mash and mineral products from Felix Bühler (felix-buehler.ch). Prices are as of 31.12.2026 and links are plain product links, not yet affiliate-tracking links. EQX Colex is deliberately not included, because it is sold as a first measure for acute colic signs and the app's rule is that colic means calling a vet. Ranking never uses partner status or commission.
 

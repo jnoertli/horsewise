@@ -1,10 +1,13 @@
 'use client';
 import Link from 'next/link';
+import { useState } from 'react';
 import { Icon, D, Pill, TabBar, BrandBar, post } from '@/components/Ui';
 export default function StableClient({ horse, horses, needs, saved, email }: any) {
   async function setNeed(id: number, status: string) { await post('/api/need', { needId: id, status }); window.location.reload(); }
   async function del() { if (!confirm('Konto und alle Pferdedaten löschen? Das lässt sich nicht rückgängig machen.')) return; await fetch('/api/account', { method: 'DELETE' }); window.location.href = '/login'; }
   async function out() { await post('/api/logout', {}); window.location.href = '/login'; }
+  const [pwOpen, setPwOpen] = useState(false); const [oldPw, setOldPw] = useState(''); const [newPw, setNewPw] = useState(''); const [pwMsg, setPwMsg] = useState('');
+  async function changePw(e: React.FormEvent) { e.preventDefault(); setPwMsg(''); const r = await post('/api/password', { oldPassword: oldPw, newPassword: newPw }); if (!r.ok) { setPwMsg(r.error || 'Etwas ist schiefgelaufen.'); return; } setPwMsg('Passwort geändert.'); setOldPw(''); setNewPw(''); }
   const open = needs.filter((n: any) => n.status === 'open'); const solved = needs.filter((n: any) => n.status === 'solved');
   return <main className="app">
     <BrandBar />
@@ -21,6 +24,8 @@ export default function StableClient({ horse, horses, needs, saved, email }: any
     <Link className="btn outline" href={`/shop?h=${horse.id}`}>Partner-Shop ansehen</Link>
     <Link className="btn outline" href="/onboarding?add=1">Weiteres Pferd hinzufügen</Link>
     <div style={{ display: 'flex', gap: 8, marginTop: 8 }}><a className="chip" style={{ flex: 1, textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 0, textDecoration: 'none', color: 'inherit' }} href="/api/account" download>Meine Daten exportieren</a><button className="chip" style={{ flex: 1, borderRadius: 0, }} onClick={del}>Konto löschen</button></div>
+    <button className="link" onClick={() => setPwOpen(!pwOpen)}>Passwort ändern</button>
+    {pwOpen && <form onSubmit={changePw} className="card"><label className="lab" htmlFor="op">Aktuelles Passwort</label><input id="op" className="input" type="password" autoComplete="current-password" value={oldPw} onChange={e => setOldPw(e.target.value)} required /><label className="lab" htmlFor="np">Neues Passwort (mindestens 8 Zeichen)</label><input id="np" className="input" type="password" autoComplete="new-password" value={newPw} onChange={e => setNewPw(e.target.value)} required />{pwMsg && <div className={pwMsg === 'Passwort geändert.' ? 'small' : 'err'} role="status">{pwMsg}</div>}<button className="btn">Passwort speichern</button></form>}
     <p className="small muted">Angemeldet als {email}. <button className="link" onClick={out}>Abmelden</button></p>
     <TabBar active="stable" horse={horse.id} />
   </main>;

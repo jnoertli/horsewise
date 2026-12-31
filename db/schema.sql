@@ -38,3 +38,5 @@ CREATE TABLE IF NOT EXISTS incidents (
   surface text NOT NULL, matched text, created_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS click_log (
   id serial PRIMARY KEY, user_id int REFERENCES users(id) ON DELETE SET NULL, product_id text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+
+CREATE TABLE IF NOT EXISTS password_resets (token_hash text PRIMARY KEY, user_id int NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires_at timestamptz NOT NULL, used boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now());
