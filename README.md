@@ -33,6 +33,9 @@ On every start the app creates its tables, a session secret, and loads the sampl
 ## Not in this version
 Open creator uploads, native apps, in-app checkout (the flow is designed; build it after legal review), health records, comments.
 
+## Products
+Real partner products live in `db/products.mjs`: 5 from EQX (eqx.vet) and 14 feed, mash and mineral products from Felix Bühler (felix-buehler.ch). Prices are as of 31.12.2026 and links are plain product links, not yet affiliate-tracking links. EQX Colex is deliberately not included, because it is sold as a first measure for acute colic signs and the app's rule is that colic means calling a vet. Ranking never uses partner status or commission.
+
 ## Language
 The app is in Swiss standard German (du-form, ss instead of ß). Content, labels, errors, and the red-flag phrases (German and English) are all German-first. The red-flag list and the vet-screen wording are demos and must be reviewed by a vet before launch. English can be added later; strings are currently inline in the components.
 

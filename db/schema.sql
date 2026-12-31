@@ -14,6 +14,10 @@ CREATE TABLE IF NOT EXISTS products (
   id text PRIMARY KEY, name text NOT NULL, size_label text, seller text NOT NULL, price_chf numeric(8,2) NOT NULL,
   per_day_chf numeric(8,2), category text, need_keys text[] NOT NULL DEFAULT '{}', fit_reasons jsonb NOT NULL DEFAULT '[]',
   not_reasons jsonb NOT NULL DEFAULT '[]', alt_ids text[] NOT NULL DEFAULT '{}', url text, is_sample boolean NOT NULL DEFAULT true);
+ALTER TABLE products ADD COLUMN IF NOT EXISTS brand text;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS partner text;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS price_checked text;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS rating numeric(3,2);
 CREATE TABLE IF NOT EXISTS content_items (
   id text PRIMARY KEY, topic text NOT NULL, title text NOT NULL, body text[] NOT NULL, need_keys text[] NOT NULL DEFAULT '{}',
   seasons text[] NOT NULL DEFAULT '{}', work_levels text[] NOT NULL DEFAULT '{}', housing text[] NOT NULL DEFAULT '{}',

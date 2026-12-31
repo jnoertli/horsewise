@@ -16,6 +16,6 @@ export default function Login() {
       <button className="btn" disabled={busy}>{busy ? 'Einen Moment…' : mode === 'signup' ? 'Konto erstellen' : 'Anmelden'}</button>
     </form>
     <button className="link" onClick={() => { setMode(mode === 'signup' ? 'login' : 'signup'); setErr(''); }}>{mode === 'signup' ? 'Ich habe schon ein Konto' : 'Neues Konto erstellen'}</button>
-    <p className="small muted">Arbeitstitel. Inhalte, Verkäufer und Preise in dieser frühen Version sind Musterdaten.</p>
+    <p className="small muted">Frühe Version. Beiträge sind Entwürfe und noch nicht tierärztlich geprüft. Produkte stammen von unseren Partnern EQX und Felix Bühler.</p>
   </main>;
 }

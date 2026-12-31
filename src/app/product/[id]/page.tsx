@@ -17,15 +17,16 @@ export default async function ProductPage({ params, searchParams }: { params: { 
     <BrandBar />
     <Link className="link" href={back}><Icon d={D.back} size={18} color="#1536B8" /> Zurück</Link>
     <h1 className="h1" style={{ marginBottom: 2 }}>{p.name}</h1>
-    <div className="small muted">{p.seller}, Schweiz · <span className="pill sample">Musterprodukt</span></div>
-    <div style={{ margin: '8px 0 2px' }}><span className="serif" style={{ fontSize: 34 }}>CHF {Number(p.price_chf).toFixed(2)}</span>{p.per_day_chf && <span className="muted" style={{ fontSize: 14 }}> · CHF {Number(p.per_day_chf).toFixed(2)} pro Tag bei der Etikettenmenge</span>}</div>
-    <div style={{ margin: '6px 0' }}><Pill kind="ad" icon={D.link}>Affiliate-Link</Pill></div>
-    <h2 style={{ fontSize: 15 }}>Warum es zu {horse?.name || 'deinem Pferd'} passt</h2>
+    <div className="small muted">{p.brand && p.brand !== p.seller ? `${p.brand} · ` : ''}Verkauf durch {p.seller}, Schweiz · {p.is_sample ? <span className="pill sample">Musterprodukt</span> : <span className="pill ns">Partner: {p.seller}</span>}</div>
+    <div style={{ margin: '8px 0 2px' }}><span className="serif" style={{ fontSize: 34 }}>CHF {Number(p.price_chf).toFixed(2)}</span>{p.size_label && <span className="muted" style={{ fontSize: 14 }}> · {p.size_label}</span>}{p.per_day_chf && <span className="muted" style={{ fontSize: 14 }}> · CHF {Number(p.per_day_chf).toFixed(2)} pro Tag bei der Etikettenmenge</span>}</div>
+    {p.price_checked && <div className="small muted">Preis Stand {p.price_checked}. Der Preis im Shop gilt.</div>}
+    <div style={{ margin: '6px 0' }}><Pill kind="ad" icon={D.link}>Partner-Link</Pill></div>
+    <h2 style={{ fontSize: 15 }}>{p.is_sample ? `Warum es zu ${horse?.name || 'deinem Pferd'} passt` : 'Das wissen wir über das Produkt'}</h2>
     {p.fit_reasons.map((f, i) => <div className="fit" key={i}><Icon d={D.check} size={18} color="#1536B8" sw={2.6} /><span><b>{f.t}</b> {f.src}</span></div>)}
     <h2 style={{ fontSize: 15 }}>Gründe, es nicht zu kaufen</h2>
     {p.not_reasons.map((t, i) => <div className="nob" key={i}><Icon d={D.info} size={18} color="#3A4470" /><span>{t}</span></div>)}
     {alts.length > 0 && <><h2 style={{ fontSize: 15 }}>Alternativen</h2>{alts.map(a => <Link key={a.id} href={`/product/${a.id}?h=${horse?.id || ''}&item=${searchParams.item || ''}`} className="opt" style={{ textDecoration: 'none', color: 'inherit', minHeight: 48 }}><b style={{ fontSize: 15 }}>{a.name}</b><span>CHF {Number(a.price_chf).toFixed(2)}</span></Link>)}</>}
-    <Go productId={p.id} seller={p.seller} name={p.name} />
+    <Go productId={p.id} seller={p.seller} name={p.name} url={p.url} />
     <TabBar active="feed" horse={horse?.id} />
   </main>;
 }

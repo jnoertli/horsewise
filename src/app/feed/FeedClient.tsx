@@ -39,7 +39,7 @@ export default function FeedClient({ horse, horses, items, season, paused }: { h
         <div className="serif" style={{ fontSize: 36, lineHeight: '38px' }}>{list.length ? 'Du bist auf dem Laufenden.' : 'Im Moment nichts.'}</div>
         <p className="muted">Das ist alles Relevante für {horse.name} für heute. Wir füllen den Feed nicht auf, damit du weiterscrollst. Frag den Assistenten, wenn dich etwas beschäftigt.</p>
         <Link className="btn" href={`/ask?h=${horse.id}`}>Assistenten fragen</Link></div>}
-    <p className="small muted" style={{ marginTop: 16 }}>Frühe Version: Inhalte und Verkäufer sind Muster und noch nicht tierärztlich geprüft.</p>
+    <p className="small muted" style={{ marginTop: 16 }}>Frühe Version: Beiträge sind Entwürfe und noch nicht tierärztlich geprüft. Produkte sind Partner-Links.</p>
     {sheet === 'why' && cur && <><div className="overlay" onClick={() => setSheet(null)} /><div className="sheet" role="dialog" aria-label="Warum sehe ich das?"><div className="grab" />
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><div className="serif" style={{ fontSize: 30, lineHeight: '34px' }}>Warum sehe ich das?</div><button className="round" style={{ margin: 0 }} aria-label="Schliessen" onClick={() => setSheet(null)}><Icon d={D.x} size={20} /></button></div>
       <div style={{ display: 'flex', gap: 6, margin: '8px 0', flexWrap: 'wrap' }}><Pill kind="ns">Nicht gesponsert</Pill><Pill kind="ai" icon={D.spark}>KI-unterstützt</Pill><Pill kind="draft">Noch nicht tierärztlich geprüft</Pill></div>

@@ -10,10 +10,11 @@ const pool = new pg.Pool({ connectionString: url, ssl });
 for (let attempt = 1; attempt <= 6; attempt++) try {
   await pool.query(readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8'));
   await pool.query("INSERT INTO settings(key,value) VALUES('session_secret',$1) ON CONFLICT DO NOTHING", [randomBytes(32).toString('hex')]);
+  await pool.query("DELETE FROM products WHERE id IN ('p1','p2','p3','p4','p5','p6','p7')");
   for (const p of products) await pool.query(
-    `INSERT INTO products(id,name,size_label,seller,price_chf,per_day_chf,category,need_keys,fit_reasons,not_reasons,alt_ids,url)
-     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'#') ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name,size_label=EXCLUDED.size_label,seller=EXCLUDED.seller,price_chf=EXCLUDED.price_chf,per_day_chf=EXCLUDED.per_day_chf,category=EXCLUDED.category,need_keys=EXCLUDED.need_keys,fit_reasons=EXCLUDED.fit_reasons,not_reasons=EXCLUDED.not_reasons,alt_ids=EXCLUDED.alt_ids`,
-    [p.id,p.name,p.size_label,p.seller,p.price_chf,p.per_day_chf,p.category,p.need_keys,JSON.stringify(p.fit_reasons),JSON.stringify(p.not_reasons),p.alt_ids]);
+    `INSERT INTO products(id,name,size_label,seller,price_chf,per_day_chf,category,need_keys,fit_reasons,not_reasons,alt_ids,url,is_sample,brand,partner,price_checked,rating)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,false,$13,$14,$15,$16) ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name,size_label=EXCLUDED.size_label,seller=EXCLUDED.seller,price_chf=EXCLUDED.price_chf,per_day_chf=EXCLUDED.per_day_chf,category=EXCLUDED.category,need_keys=EXCLUDED.need_keys,fit_reasons=EXCLUDED.fit_reasons,not_reasons=EXCLUDED.not_reasons,alt_ids=EXCLUDED.alt_ids,url=EXCLUDED.url,is_sample=false,brand=EXCLUDED.brand,partner=EXCLUDED.partner,price_checked=EXCLUDED.price_checked,rating=EXCLUDED.rating`,
+    [p.id,p.name,p.size_label,p.seller,p.price_chf,p.per_day_chf,p.category,p.need_keys,JSON.stringify(p.fit_reasons),JSON.stringify(p.not_reasons),p.alt_ids,p.url,p.brand,p.partner,p.price_checked,p.rating]);
   for (const c of items) await pool.query(
     `INSERT INTO content_items(id,topic,title,body,need_keys,seasons,work_levels,housing,tags,quality,prior,sources,product_ids,cover)
      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) ON CONFLICT (id) DO UPDATE SET topic=EXCLUDED.topic,title=EXCLUDED.title,body=EXCLUDED.body,need_keys=EXCLUDED.need_keys,seasons=EXCLUDED.seasons,work_levels=EXCLUDED.work_levels,housing=EXCLUDED.housing,tags=EXCLUDED.tags,quality=EXCLUDED.quality,prior=EXCLUDED.prior,sources=EXCLUDED.sources,product_ids=EXCLUDED.product_ids,cover=EXCLUDED.cover`,

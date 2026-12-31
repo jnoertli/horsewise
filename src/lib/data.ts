@@ -1,6 +1,7 @@
 import { q, one } from './db';
 import type { Horse, Item } from './rank';
-export type Product = { id: string; name: string; size_label: string; seller: string; price_chf: string; per_day_chf: string | null; category: string; need_keys: string[]; fit_reasons: { t: string; src: string }[]; not_reasons: string[]; alt_ids: string[]; url: string };
+export type Product = { id: string; name: string; size_label: string; seller: string; price_chf: string; per_day_chf: string | null; category: string; need_keys: string[]; fit_reasons: { t: string; src: string }[]; not_reasons: string[]; alt_ids: string[]; url: string; brand: string | null; partner: string | null; price_checked: string | null; rating: string | null; is_sample: boolean };
+export async function allProducts() { return q<Product>('SELECT * FROM products ORDER BY partner, category, name'); }
 export async function horsesOf(userId: number) { return q<Horse & { weight_kg: number | null; height_cm: number | null; sex: string | null; weight_estimated: boolean }>('SELECT * FROM horses WHERE user_id=$1 ORDER BY id', [userId]); }
 export async function pickHorse(userId: number, wanted?: string | number | null) {
   const hs = await horsesOf(userId); if (!hs.length) return { horses: hs, horse: null };
