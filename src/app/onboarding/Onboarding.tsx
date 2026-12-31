@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { Icon, D, Pill, post } from '@/components/Ui';
+import { Logo } from '@/components/Logo';
 const LEVELS = [['hobby', 'Hobby rider', 'Fun and fitness'], ['amateur', 'Ambitious amateur', 'Regular training, some competing'], ['pro', 'Professional', 'Riding or training is my job']];
 const WORK = [['rest', 'Resting or very light', 'Walks, a few times a week'], ['light', 'Light', '1 to 3 sessions a week'], ['medium', 'Medium', '4 to 5 sessions a week'], ['intense', 'Intense', 'Daily, or competing']];
 const HOUSING = [['box', 'Box, with turnout', ''], ['paddock', 'Paddock or paddock paradise', ''], ['mixed', 'Mixed', 'Box in winter, field in summer']];
@@ -21,11 +22,12 @@ export default function Onboarding({ adding }: { adding: boolean }) {
     if (!r.ok) { setErr(r.error || 'Something went wrong.'); return; } window.location.href = `/feed?h=${r.horseId}`;
   }
   const next = () => { setErr(''); if (step === 1 && !f.horseName.trim()) { setErr('Please give your horse a name, or skip to the feed later.'); return; } setStep(step + 1); };
-  const Opt = ({ sel, on, a, b }: { sel: boolean; on: () => void; a: string; b?: string }) => <button type="button" className={`opt${sel ? ' sel' : ''}`} onClick={on} aria-pressed={sel}><span><b style={{ color: 'inherit' }}>{a}</b>{b && <span>{b}</span>}</span>{sel && <Icon d={D.check} color="#1F4D3A" sw={2.6} />}</button>;
+  const Opt = ({ sel, on, a, b }: { sel: boolean; on: () => void; a: string; b?: string }) => <button type="button" className={`opt${sel ? ' sel' : ''}`} onClick={on} aria-pressed={sel}><span><b style={{ color: 'inherit' }}>{a}</b>{b && <span>{b}</span>}</span>{sel && <Icon d={D.check} color="#1536B8" sw={2.6} />}</button>;
   return <main className="app" style={{ paddingBottom: 40 }}>
+    <div className="brandbar"><Logo width={170} tone="on-blue" small /></div>
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, height: 48 }}>
       {step > (adding ? 1 : 0) ? <button aria-label="Back" onClick={() => setStep(step - 1)} className="round" style={{ margin: 0 }}><Icon d={D.back} /></button> : <span style={{ width: 48 }} />}
-      <div style={{ flex: 1 }}><div className="small muted" style={{ fontWeight: 600, marginBottom: 5 }}>Step {step + 1} of {STEPS}</div><div style={{ height: 6, borderRadius: 99, background: '#DDE3DC' }}><div style={{ width: `${((step + 1) / STEPS) * 100}%`, height: 6, borderRadius: 99, background: '#1F4D3A' }} /></div></div>
+      <div style={{ flex: 1 }}><div className="small muted" style={{ fontWeight: 600, marginBottom: 5 }}>Step {step + 1} of {STEPS}</div><div style={{ height: 6, borderRadius: 0, background: '#CFE0FF' }}><div style={{ width: `${((step + 1) / STEPS) * 100}%`, height: 6, borderRadius: 0, background: '#1536B8' }} /></div></div>
     </div>
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '14px 0 4px' }}><span style={{ fontWeight: 600, fontSize: 14 }}>Stable assistant</span><Pill kind="ai" icon={D.spark}>AI</Pill></div>
     {step === 0 && <><h1 className="h1">Which sounds most like you?</h1><label className="lab" htmlFor="un">Your first name (optional)</label><input id="un" className="input" value={f.userName} onChange={e => set('userName', e.target.value)} />{LEVELS.map(([k, a, b]) => <Opt key={k} sel={f.level === k} on={() => set('level', k)} a={a} b={b} />)}<p className="small muted">Why I ask: it helps me pick the right level of detail.</p></>}
@@ -43,7 +45,7 @@ export default function Onboarding({ adding }: { adding: boolean }) {
     {step === 5 && <><h1 className="h1">Here is what I understood</h1>
       <div className="card"><b>You</b><div>{f.userName || 'You'}, {LEVELS.find(l => l[0] === f.level)?.[1].toLowerCase()}.</div></div>
       <div className="card"><b>{name}</b><div style={{ fontSize: 15 }}>{[f.age && `${f.age} years`, f.sex, f.breed, f.height && `${f.height} cm`].filter(Boolean).join(' · ')}</div><div style={{ fontSize: 15 }}>Work: {WORK.find(w => w[0] === f.work)?.[1]} · Lives: {HOUSING.find(w => w[0] === f.housing)?.[1]} · Eats: {f.feeds.join(', ') || 'not set'}</div><div style={{ fontSize: 15 }}>Working on: {f.needs.map((k: string) => NEEDS.find(n => n[0] === k)?.[1]).join(', ') || 'nothing specific'}</div></div>
-      <div className="card" style={{ fontSize: 14 }}><Icon d={D.lock} size={16} color="#46524B" /> Health details: not collected in this version.</div>
+      <div className="card" style={{ fontSize: 14 }}><Icon d={D.lock} size={16} color="#3A4470" /> Health details: not collected in this version.</div>
       <label style={{ display: 'flex', gap: 10, minHeight: 44, alignItems: 'flex-start', margin: '8px 0' }}><input type="checkbox" checked={f.consentPersonalisation} onChange={e => set('consentPersonalisation', e.target.checked)} style={{ width: 22, height: 22, flex: 'none', marginTop: 2 }} /><span style={{ fontSize: 14 }}>Use what I told you to personalise my feed. (needed)</span></label>
       <label style={{ display: 'flex', gap: 10, minHeight: 44, alignItems: 'flex-start', margin: '8px 0' }}><input type="checkbox" checked={f.consentMarketing} onChange={e => set('consentMarketing', e.target.checked)} style={{ width: 22, height: 22, flex: 'none', marginTop: 2 }} /><span style={{ fontSize: 14 }}>Send me occasional updates. (optional)</span></label></>}
     {err && <div className="err" role="alert">{err}</div>}

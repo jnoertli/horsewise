@@ -1,4 +1,4 @@
-# Horsewise
+# The Equinsider
 
 A calm, personal assistant for horse owners: onboarding in about 3 minutes, a feed built around your own horse with "Why am I seeing this?", an Ask tab answered only from stored sources, and product suggestions with reasons *not* to buy. Working title.
 
@@ -32,3 +32,7 @@ On every start the app creates its tables, a session secret, and loads the sampl
 
 ## Not in this version
 Open creator uploads, native apps, in-app checkout (the flow is designed; build it after legal review), health records, comments.
+
+## Corporate design
+Follows the brand guide "The Equinsider: Brand-Guide": Koppelblau `#1536B8` and Hafergelb `#FFD21F` carry the brand, Himmel `#CFE0FF`, Tinte `#0A1440` and Weiss accompany. Fonts: Bricolage Grotesque 800/700 for headlines, Instrument Sans for text. Flat square edges (only avatars are round). The horse head replaces the first I of the wordmark (`src/components/Logo.tsx`; below 200 px width the version without eyes and nostrils is used). No green, because green belongs to EQX.
+One deliberate exception: the vet emergency screen uses a red (`#B42318`), because urgency must not look like the rest of the app.
