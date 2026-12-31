@@ -33,6 +33,9 @@ On every start the app creates its tables, a session secret, and loads the sampl
 ## Not in this version
 Open creator uploads, native apps, in-app checkout (the flow is designed; build it after legal review), health records, comments.
 
+## Feed
+The feed is a vertical swipe feed (like Reels): one item per screen, it snaps into place, and the next item is one swipe up. Videos play (muted) only while their item is on screen. Save and Ask are small buttons on the right; "Warum das?" and the reason line sit under each item.
+
 ## Video items
 A feed item can be a vertical (9:16) video: set `kind:'video'`, `video_url` and `poster_url` in `db/seed.mjs` and put the files in `public/videos/`. The first one is the Mythos-Check "Macht Hafer wirklich heiss?". Videos start muted and loop, with the browser's own controls. The ranking treats them like any other item.
 

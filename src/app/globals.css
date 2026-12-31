@@ -47,3 +47,20 @@ label.lab{display:block;font-size:14px;font-weight:700;margin:6px 0 4px}
 .brandbar{background:var(--koppelblau);margin:-12px -20px 12px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
 .hero{background:var(--koppelblau);color:#fff;margin:-12px -20px 0;padding:48px 24px 36px}
 @media (prefers-reduced-motion:no-preference){.btn,.opt,.chip{transition:background-color .18s ease-out}}
+
+/* Reels: vertical swipe feed */
+.reelsapp{max-width:440px;margin:0 auto;height:calc(100dvh - 76px);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.reelsapp .rb .brandbar{margin:0}
+.reelbar{flex:none;display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 20px}
+.reels{flex:1;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;outline:none}
+.reels::-webkit-scrollbar{display:none}
+.reel{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;padding:0 20px 6px}
+.reel .media{position:relative;flex:1;min-height:0;overflow:hidden}
+.reel .info{flex:none;padding-top:8px}
+.reel .side{position:absolute;right:10px;bottom:12px;display:flex;flex-direction:column;gap:10px;z-index:2}
+.reel .side .round{margin:0;width:46px;height:46px}
+.reel .vlabels{position:absolute;left:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap;z-index:2;max-width:75%}
+.reel .sound{position:absolute;left:8px;bottom:10px;z-index:2;height:36px;padding:0 12px;border:0;border-radius:0;background:var(--tinte);color:#fff;font:700 13px var(--font-text);cursor:pointer}
+.swipehint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:2;background:var(--tinte);color:#fff;padding:8px 14px;font-size:13px;font-weight:700;display:flex;gap:6px;align-items:center;animation:nudge 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes nudge{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-6px)}}
+@media (prefers-reduced-motion:reduce){.swipehint{animation:none}}
