@@ -34,7 +34,7 @@ On every start the app creates its tables, a session secret, and loads the sampl
 Open creator uploads, native apps, in-app checkout (the flow is designed; build it after legal review), health records, comments.
 
 ## 3D horse (Stall tab)
-A stylised 3D horse built from simple shapes in the brand colours (own geometry in `src/components/HorseViewer.tsx`, three.js, no third-party model). Yellow dots mark regions; tapping a dot or a chip shows general information from `src/lib/body.ts`. The texts are drafts: the warning signs especially must be reviewed by a vet. No health data of the horse is collected. A better licensed model can replace the geometry; the dot positions are data (`SPOTS`).
+A more realistic 3D horse built entirely from curve-based soft bodies (lofts) in `src/components/HorseViewer.tsx` (three.js, no third-party model, so no licence question). Torso, neck/head and jointed legs, a four-beat walk cycle, breathing, blinking, ear movement, mane and tail from strands, soft shadows, three coat colours. Yellow dots mark regions and follow the animated parts; tapping a dot or a chip shows general information from `src/lib/body.ts`. The texts are drafts: the warning signs especially must be reviewed by a vet. No health data of the horse is collected. A licensed, scanned model can replace the geometry later.
 
 ## Feed
 The feed is a vertical swipe feed (like Reels): one item per screen, it snaps into place, and the next item is one swipe up. Videos play (muted) only while their item is on screen. Save and Ask are small buttons on the right; "Warum das?" and the reason line sit under each item.
