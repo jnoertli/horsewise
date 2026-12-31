@@ -8,8 +8,8 @@ export async function pickHorse(userId: number, wanted?: string | number | null)
   const w = Number(wanted); return { horses: hs, horse: hs.find(h => h.id === w) || hs[0] };
 }
 export async function needsOf(horseId: number) { return q<{ id: number; key: string; status: string; source: string }>('SELECT id,key,status,source FROM needs WHERE horse_id=$1 ORDER BY id', [horseId]); }
-export async function allItems() { return q<Item & { body: string[]; sources: { title: string; url: string }[]; reviewed: boolean; cover: string; is_sample: boolean }>('SELECT * FROM content_items ORDER BY id'); }
-export async function itemById(id: string) { return one<Item & { body: string[]; sources: { title: string; url: string }[]; reviewed: boolean; cover: string }>('SELECT * FROM content_items WHERE id=$1', [id]); }
+export async function allItems() { return q<Item & { body: string[]; sources: { title: string; url: string }[]; reviewed: boolean; cover: string; is_sample: boolean; kind: string; video_url: string | null; poster_url: string | null; ai_assisted: boolean }>('SELECT * FROM content_items ORDER BY id'); }
+export async function itemById(id: string) { return one<Item & { body: string[]; sources: { title: string; url: string }[]; reviewed: boolean; cover: string; kind: string; video_url: string | null; poster_url: string | null; ai_assisted: boolean }>('SELECT * FROM content_items WHERE id=$1', [id]); }
 export async function productById(id: string) { return one<Product>('SELECT * FROM products WHERE id=$1', [id]); }
 export async function productsByIds(ids: string[]) { return ids.length ? q<Product>('SELECT * FROM products WHERE id = ANY($1)', [ids]) : []; }
 export const WORK: Record<string, [string, string]> = { rest: ['Ruhe oder sehr leicht', 'Spaziergänge, ein paar Mal pro Woche'], light: ['Leicht', '1 bis 3 Einheiten pro Woche'], medium: ['Mittel', '4 bis 5 Einheiten pro Woche'], intense: ['Intensiv', 'Täglich oder Turniersport'] };

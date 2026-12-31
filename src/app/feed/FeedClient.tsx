@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Icon, D, Pill, TabBar, BrandBar, coverClass, coverHorse, post } from '@/components/Ui';
 import { Horse } from '@/components/Logo';
-type It = { id: string; topic: string; title: string; cover: string; reasons: { t: string; sub: string }[]; sources: number; saved: boolean; product: { id: string; n: number } | null; hadProduct: boolean };
+import VideoCard from '@/components/VideoCard';
+type It = { id: string; topic: string; title: string; cover: string; reasons: { t: string; sub: string }[]; sources: number; saved: boolean; kind: string; video: string | null; poster: string | null; ai: boolean; reviewed: boolean; product: { id: string; n: number } | null; hadProduct: boolean };
 export default function FeedClient({ horse, horses, items, season, paused }: { horse: { id: number; name: string }; horses: { id: number; name: string }[]; items: It[]; season: string; paused: boolean }) {
   const [list, setList] = useState(items); const [i, setI] = useState(0); const [sheet, setSheet] = useState<null | 'why' | 'horse'>(null); const [toast, setToast] = useState('');
   const flash = (t: string) => { setToast(t); setTimeout(() => setToast(''), 2600); };
@@ -17,11 +18,16 @@ export default function FeedClient({ horse, horses, items, season, paused }: { h
       <span className="small muted">{list.length ? `Beitrag ${Math.min(i + 1, list.length)} von ${list.length}` : ''} · {({ winter: 'Winter', spring: 'Frühling', summer: 'Sommer', autumn: 'Herbst' } as any)[season]}</span>
     </div>
     {cur ? <>
+      {cur.kind === 'video' && cur.video ? <div>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}><Pill kind="ns">{cur.topic.split(' · ')[0]}</Pill>{!cur.reviewed && <Pill kind="draft">Entwurf: nicht tierärztlich geprüft</Pill>}</div>
+        <VideoCard key={cur.id} src={cur.video} poster={cur.poster} title={cur.title} />
+      </div> :
       <div className={`cover ${coverClass(cur.cover)}`}><div className="horse"><Horse size={120} color={coverHorse(cur.cover)} /></div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', paddingRight: 70 }}><Pill kind="ai" icon={D.spark}>KI-unterstützt</Pill><Pill kind="draft">Entwurf: nicht tierärztlich geprüft</Pill></div>
         <div style={{ position: 'absolute', right: 12, top: 12 }} className="pill sample">Muster</div>
         <div className="t"><small>{cur.topic}</small><div>{cur.title}</div></div>
       </div>
+      }
       <p style={{ margin: '10px 0 0', fontSize: 15 }}>{cur.reasons[0]?.t || 'Passt zu deinem Profil.'} <button className="link" style={{ minHeight: 32, padding: 0 }} onClick={() => setSheet('why')}>Warum das?</button></p>
       <p className="small muted" style={{ margin: '2px 0' }}>{cur.sources} Quellen · <Link href={`/item/${cur.id}?h=${horse.id}`}>Ganzen Beitrag lesen</Link></p>
       <div style={{ minHeight: 44, display: 'flex', alignItems: 'center' }}>
@@ -42,9 +48,9 @@ export default function FeedClient({ horse, horses, items, season, paused }: { h
     <p className="small muted" style={{ marginTop: 16 }}>Frühe Version: Beiträge sind Entwürfe und noch nicht tierärztlich geprüft. Produkte sind Partner-Links.</p>
     {sheet === 'why' && cur && <><div className="overlay" onClick={() => setSheet(null)} /><div className="sheet" role="dialog" aria-label="Warum sehe ich das?"><div className="grab" />
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><div className="serif" style={{ fontSize: 30, lineHeight: '34px' }}>Warum sehe ich das?</div><button className="round" style={{ margin: 0 }} aria-label="Schliessen" onClick={() => setSheet(null)}><Icon d={D.x} size={20} /></button></div>
-      <div style={{ display: 'flex', gap: 6, margin: '8px 0', flexWrap: 'wrap' }}><Pill kind="ns">Nicht gesponsert</Pill><Pill kind="ai" icon={D.spark}>KI-unterstützt</Pill><Pill kind="draft">Noch nicht tierärztlich geprüft</Pill></div>
+      <div style={{ display: 'flex', gap: 6, margin: '8px 0', flexWrap: 'wrap' }}><Pill kind="ns">Nicht gesponsert</Pill>{cur.ai && <Pill kind="ai" icon={D.spark}>KI-unterstützt</Pill>}{!cur.reviewed && <Pill kind="draft">Noch nicht tierärztlich geprüft</Pill>}</div>
       {cur.reasons.map((r, k) => <div className="why" key={k}><i>{k + 1}</i><div><div style={{ fontWeight: 600 }}>{r.t}</div><div className="small muted">{r.sub}</div></div></div>)}
-      <div className="card" style={{ background: '#FFFFFF', fontSize: 14 }}><b>So ist das entstanden.</b> Mit KI aus gespeicherten Quellen und einer von Menschen geschriebenen Gliederung entworfen. Eine Tierärztin oder ein Tierarzt hat es noch nicht geprüft. Das Ranking nutzt nie Provisionen oder Zahlungen.</div>
+      <div className="card" style={{ background: '#FFFFFF', fontSize: 14 }}><b>So ist das entstanden.</b> {cur.ai ? 'Mit KI aus gespeicherten Quellen und einer von Menschen geschriebenen Gliederung entworfen.' : 'Von der Redaktion von The Equinsider erstellt, mit Quellen im Video.'} {cur.reviewed ? '' : 'Eine Tierärztin oder ein Tierarzt hat es noch nicht geprüft.'} Das Ranking nutzt nie Provisionen oder Zahlungen.</div>
       <div style={{ display: 'flex', gap: 8 }}>{[['not_relevant', 'Nicht relevant', 'Verstanden. Wir zeigen weniger davon.'], ['already_solved', 'Schon gelöst', 'Als gelöst markiert.']].map(([k, l, m]) => <button key={k} className="chip" style={{ flex: 1, borderRadius: 0, }} onClick={() => fb(k, m)}>{l}</button>)}<button className="chip" style={{ flex: 1, borderRadius: 0, }} onClick={() => setSheet('horse')}>Pferd wechseln</button></div>
       <p style={{ textAlign: 'center' }}><Link className="link" href={`/stable?h=${horse.id}`}>Profil von {horse.name} bearbeiten</Link></p></div></>}
     {sheet === 'horse' && <><div className="overlay" onClick={() => setSheet(null)} /><div className="sheet" role="dialog" aria-label="Wessen Feed?"><div className="grab" /><div className="serif" style={{ fontSize: 28 }}>Wessen Feed?</div>

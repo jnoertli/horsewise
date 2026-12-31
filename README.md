@@ -33,6 +33,9 @@ On every start the app creates its tables, a session secret, and loads the sampl
 ## Not in this version
 Open creator uploads, native apps, in-app checkout (the flow is designed; build it after legal review), health records, comments.
 
+## Video items
+A feed item can be a vertical (9:16) video: set `kind:'video'`, `video_url` and `poster_url` in `db/seed.mjs` and put the files in `public/videos/`. The first one is the Mythos-Check "Macht Hafer wirklich heiss?". Videos start muted and loop, with the browser's own controls. The ranking treats them like any other item.
+
 ## Password reset
 Logged-in users can change their password in the Stall tab. "Passwort vergessen?" on the login page sends a single-use link (valid 60 minutes) by email through Resend. It stays off until you set `RESEND_API_KEY` and `MAIL_FROM` (a sender address on a domain verified in Resend) on the web service. Optional: `APP_URL` to force the link's base address.
 

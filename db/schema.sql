@@ -40,3 +40,7 @@ CREATE TABLE IF NOT EXISTS click_log (
   id serial PRIMARY KEY, user_id int REFERENCES users(id) ON DELETE SET NULL, product_id text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
 
 CREATE TABLE IF NOT EXISTS password_resets (token_hash text PRIMARY KEY, user_id int NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires_at timestamptz NOT NULL, used boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now());
+ALTER TABLE content_items ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'text';
+ALTER TABLE content_items ADD COLUMN IF NOT EXISTS video_url text;
+ALTER TABLE content_items ADD COLUMN IF NOT EXISTS poster_url text;
+ALTER TABLE content_items ADD COLUMN IF NOT EXISTS ai_assisted boolean NOT NULL DEFAULT true;
