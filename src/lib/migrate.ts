@@ -1,0 +1,19 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { randomBytes } from 'node:crypto';
+import type { Pool } from 'pg';
+// @ts-ignore plain JS seed module
+import { products, items } from '../../db/seed.mjs';
+// Idempotent: creates tables, a session secret, and loads the sample content. Safe to run on every cold start.
+export async function ensureSchema(pool: Pool) {
+  await pool.query(readFileSync(join(process.cwd(), 'db/schema.sql'), 'utf8'));
+  await pool.query("INSERT INTO settings(key,value) VALUES('session_secret',$1) ON CONFLICT DO NOTHING", [randomBytes(32).toString('hex')]);
+  const have = await pool.query('SELECT (SELECT count(*) FROM products) p, (SELECT count(*) FROM content_items) c');
+  if (Number(have.rows[0].p) >= (products as any[]).length && Number(have.rows[0].c) >= (items as any[]).length) return;
+  for (const p of products as any[]) await pool.query(
+    `INSERT INTO products(id,name,size_label,seller,price_chf,per_day_chf,category,need_keys,fit_reasons,not_reasons,alt_ids,url) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'#') ON CONFLICT (id) DO NOTHING`,
+    [p.id, p.name, p.size_label, p.seller, p.price_chf, p.per_day_chf, p.category, p.need_keys, JSON.stringify(p.fit_reasons), JSON.stringify(p.not_reasons), p.alt_ids]);
+  for (const c of items as any[]) await pool.query(
+    `INSERT INTO content_items(id,topic,title,body,need_keys,seasons,work_levels,housing,tags,quality,prior,sources,product_ids,cover) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) ON CONFLICT (id) DO NOTHING`,
+    [c.id, c.topic, c.title, c.body, c.need_keys, c.seasons, c.work_levels, c.housing, c.tags, c.quality, c.prior, JSON.stringify(c.sources), c.product_ids, c.cover]);
+}

@@ -11,5 +11,5 @@ export async function POST(req: Request) {
     if (await one('SELECT 1 FROM users WHERE email=$1', [email])) return bad('That email already has an account. Log in instead.', 409);
     const u = await one<{ id: number }>('INSERT INTO users(email,pw_hash) VALUES($1,$2) RETURNING id', [email, hashPassword(pw)]);
     const res = NextResponse.json({ ok: true }); res.cookies.set(COOKIE, await sign(u!.id), cookieOpts); return res;
-  } catch (e: any) { console.error('signup', e); return bad(e.message?.includes('DATABASE_URL') ? 'The server cannot reach its database. Check DATABASE_URL.' : 'Something went wrong. Please try again.', 500); }
+  } catch (e: any) { console.error('signup', e); return bad(e.message?.includes('DATABASE_URL') ? 'The server cannot reach its database. Check DATABASE_URL.' : `Something went wrong (${String(e.code || e.message).slice(0, 80)}). Please try again.`, 500); }
 }
