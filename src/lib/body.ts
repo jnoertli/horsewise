@@ -1,0 +1,33 @@
+// Allgemeine Informationen zu Körperbereichen. KEINE Diagnose, keine Dosierung, keine Produktempfehlung.
+// Entwurf: Wortlaut, besonders die Warnzeichen, muss vor dem Start von einer Tierärztin oder einem Tierarzt geprüft werden.
+export type Region = { id: string; name: string; was: string; alltag: string[]; warn: string[] };
+export const REGIONS: Region[] = [
+  { id: 'maul', name: 'Maul und Zähne',
+    was: 'Pferde zerkleinern ihr Futter mit den Zähnen. Die Zähne wachsen ein Leben lang nach und nutzen sich ab.',
+    alltag: ['Lass die Zähne mindestens einmal pro Jahr kontrollieren.', 'Achte darauf, ob dein Pferd langsam kaut oder Futter fallen lässt.', 'Bei älteren Pferden lohnt sich die Kontrolle öfter.'],
+    warn: ['Dein Pferd frisst nichts mehr.', 'Futter fällt aus dem Maul, mit starkem Speichelfluss.', 'Es schlägt beim Fressen oder Reiten dauernd mit dem Kopf.'] },
+  { id: 'genick', name: 'Genick',
+    was: 'Das Genick liegt hinter den Ohren. Hier verbindet sich der Kopf mit dem Hals. Es macht Kopfbewegungen möglich.',
+    alltag: ['Halfter und Zaum sollen nicht drücken. Das Genickstück darf gepolstert sein.', 'Prüfe nach dem Reiten, ob die Stelle warm, geschwollen oder empfindlich ist.', 'Lass Dehnübungen nur anleiten.'],
+    warn: ['Dein Pferd hält den Kopf schief oder steif.', 'Es taumelt oder schwankt stark.', 'Es zuckt bei Berührung stark zusammen und das bleibt so.'] },
+  { id: 'atemwege', name: 'Atemwege und Lunge',
+    was: 'Pferde atmen im Stall viel Staub aus Heu und Einstreu ein. Saubere Luft schont die Atemwege.',
+    alltag: ['Sorge für gute Lüftung im Stall.', 'Verwende möglichst staubarmes Heu und frage deine Tierärztin, was bei deinem Pferd passt.', 'Miste nicht aus, solange dein Pferd im Stall steht.'],
+    warn: ['Dein Pferd atmet schwer oder schnell, auch in Ruhe.', 'Es hat Atemnot oder weit geblähte Nüstern.', 'Der Husten hält an, oder es hat Fieber.'] },
+  { id: 'ruecken', name: 'Rücken',
+    was: 'Der Rücken trägt Sattel und Reiterin oder Reiter. Muskeln und Gewicht beeinflussen, wie gut er das schafft.',
+    alltag: ['Lass den Sattel regelmässig prüfen.', 'Wärme dein Pferd vor der Arbeit auf und lass es danach ausgehen.', 'Halte das Gewicht im Griff. Zu viel belastet den Rücken.'],
+    warn: ['Dein Pferd wehrt sich neu gegen Satteln oder Aufsteigen.', 'Es hat eine Schwellung oder eine Druckstelle, die nicht abheilt.', 'Es ist lahm.'] },
+  { id: 'verdauung', name: 'Verdauung (Darm)',
+    was: 'Pferde sind Dauerfresser. Ihr Magen ist klein und ihr Darm ist lang. Lange Fresspausen und schnelle Futterwechsel belasten die Verdauung.',
+    alltag: ['Gib viel Raufutter und verteile es über den Tag.', 'Stelle neues Futter langsam um, über etwa 7 bis 10 Tage.', 'Sorge für frisches Wasser.'],
+    warn: ['Dein Pferd legt sich wiederholt hin oder wälzt sich.', 'Es scharrt, schaut zum Bauch oder schwitzt ohne Grund.', 'Der Bauch ist aufgebläht, oder es setzt keinen Kot ab.', 'Es frisst nicht mehr.'] },
+  { id: 'gelenke', name: 'Gelenke und Sehnen',
+    was: 'Knie, Sprunggelenk und Fessel tragen das ganze Gewicht. Sehnen und Bänder halten sie stabil.',
+    alltag: ['Wärme dein Pferd langsam auf und steigere die Arbeit schrittweise.', 'Wechsle den Boden, wenn du kannst. Sehr harter oder tiefer Boden belastet.', 'Prüfe die Beine regelmässig mit der Hand auf Wärme und Schwellung.'],
+    warn: ['Dein Pferd ist lahm.', 'Ein Bein ist warm und geschwollen.', 'Es belastet ein Bein gar nicht.'] },
+  { id: 'hufe', name: 'Hufe',
+    was: 'Die Hufe tragen dein Pferd. Sie wachsen laufend nach und brauchen regelmässige Pflege.',
+    alltag: ['Kratze die Hufe täglich aus.', 'Plane die Hufbearbeitung etwa alle 6 bis 8 Wochen ein.', 'Achte auf Geruch, feuchte Stellen und Risse.'],
+    warn: ['Die Hufe sind heiss und dein Pferd will nicht auftreten oder laufen.', 'Es lehnt sich zurück oder steht auf Eiern. Das kann Hufrehe sein.', 'Der Huf riecht stark oder sondert etwas ab.'] },
+];

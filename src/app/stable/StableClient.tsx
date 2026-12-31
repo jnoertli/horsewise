@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import HorseBody from '@/components/HorseBody';
 import { useState } from 'react';
 import { Icon, D, Pill, TabBar, BrandBar, post } from '@/components/Ui';
 export default function StableClient({ horse, horses, needs, saved, email }: any) {
@@ -14,6 +15,7 @@ export default function StableClient({ horse, horses, needs, saved, email }: any
     <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}><div className="serif" style={{ width: 72, height: 72, borderRadius: '50%', background: '#1536B8', color: '#FFD21F', fontSize: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{horse.name[0]}</div><div><div className="serif" style={{ fontSize: 36, lineHeight: '38px' }}>{horse.name}</div><div className="small muted">{horse.line}</div></div></div>
     {horses.length > 1 && <div style={{ display: 'flex', gap: 6, margin: '10px 0', flexWrap: 'wrap' }}>{horses.map((h: any) => <a key={h.id} className={`chip${h.id === horse.id ? ' sel' : ''}`} style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }} href={`/stable?h=${h.id}`}>{h.name}</a>)}</div>}
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '10px 0' }}>{horse.height && <span className="pill ns">{horse.height} cm</span>}{horse.weight && <Pill kind={horse.est ? 'est' : 'ns'}>{horse.est ? '~ ' : ''}{horse.weight} kg</Pill>}{horse.work && <span className="pill ns">{horse.work} Arbeit</span>}</div>
+    <HorseBody horseId={horse.id} name={horse.name} />
     <div className="card"><b style={{ fontSize: 17 }}>Offene Anliegen</b>
       {open.map((n: any) => <div key={n.id} style={{ borderTop: '1px solid #CFE0FF', marginTop: 8, paddingTop: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}><span><b style={{ fontSize: 15 }}>{n.label}</b><br /><span className="small muted">Du hast es uns gesagt</span></span><span><button className="link" onClick={() => setNeed(n.id, 'solved')}>Als gelöst markieren</button><button className="link" onClick={() => setNeed(n.id, 'dismissed')}>Nicht relevant</button></span></div>)}
       {open.length === 0 && <p className="small muted">Im Moment nichts offen.</p>}</div>
