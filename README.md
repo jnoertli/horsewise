@@ -1,1 +1,34 @@
-# horsewise
+# Horsewise
+
+A calm, personal assistant for horse owners: onboarding in about 3 minutes, a feed built around your own horse with "Why am I seeing this?", an Ask tab answered only from stored sources, and product suggestions with reasons *not* to buy. Working title.
+
+**Status: early MVP (affiliate phase).** Content, sellers, prices and sources are SAMPLE data and have **not been reviewed by a vet**. The red-flag word list is a demo. Do not present this to real users as veterinary advice before a vet and a lawyer have reviewed it.
+
+## Stack
+Next.js 14 (App Router, TypeScript) · PostgreSQL · plain SQL migrations · optional Claude API for rephrasing answers.
+
+## Safety rules built in
+- Red-flag check (colic, collapse, choke, bleeding, ...) runs **before** any model call, in onboarding and Ask. It shows the vet screen, logs an incident, and pauses product links for 24 hours.
+- No diagnosis, no dosing. Health details are not collected.
+- Ranking = 0.40 need + 0.25 attribute fit + 0.10 tag similarity + 0.10 outcome prior + 0.15 season context, times content quality. Sponsorship and commission are **not** inputs (covered by a test). Every recommendation logs its score components.
+- Labels: AI-assisted, Draft: not vet reviewed, Affiliate link, Sample product.
+
+## Run locally
+```bash
+cp .env.example .env   # set DATABASE_URL
+npm install
+npm run dev
+npm test
+```
+
+## Deploy on Railway
+1. New Project > Deploy from GitHub repo > `jnoertli/horsewise`.
+2. Add a **PostgreSQL** service to the project.
+3. In the web service > Variables > New Variable: name `DATABASE_URL`, then use the **reference picker** to choose `${{Postgres.DATABASE_URL}}`. Do not leave it empty.
+4. Optional: `ANTHROPIC_API_KEY` (answers get rephrased by Claude, still limited to the retrieved source).
+5. Service > Settings > Networking > **Generate Domain**.
+
+On every start the app creates its tables, a session secret, and loads the sample content. `/health` shows database status.
+
+## Not in this version
+Open creator uploads, native apps, in-app checkout (the flow is designed; build it after legal review), health records, comments.

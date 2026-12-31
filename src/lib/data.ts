@@ -1,0 +1,14 @@
+import { q, one } from './db';
+import type { Horse, Item } from './rank';
+export type Product = { id: string; name: string; size_label: string; seller: string; price_chf: string; per_day_chf: string | null; category: string; need_keys: string[]; fit_reasons: { t: string; src: string }[]; not_reasons: string[]; alt_ids: string[]; url: string };
+export async function horsesOf(userId: number) { return q<Horse & { weight_kg: number | null; height_cm: number | null; sex: string | null; weight_estimated: boolean }>('SELECT * FROM horses WHERE user_id=$1 ORDER BY id', [userId]); }
+export async function pickHorse(userId: number, wanted?: string | number | null) {
+  const hs = await horsesOf(userId); if (!hs.length) return { horses: hs, horse: null };
+  const w = Number(wanted); return { horses: hs, horse: hs.find(h => h.id === w) || hs[0] };
+}
+export async function needsOf(horseId: number) { return q<{ id: number; key: string; status: string; source: string }>('SELECT id,key,status,source FROM needs WHERE horse_id=$1 ORDER BY id', [horseId]); }
+export async function allItems() { return q<Item & { body: string[]; sources: { title: string; url: string }[]; reviewed: boolean; cover: string; is_sample: boolean }>('SELECT * FROM content_items'); }
+export async function itemById(id: string) { return one<Item & { body: string[]; sources: { title: string; url: string }[]; reviewed: boolean; cover: string }>('SELECT * FROM content_items WHERE id=$1', [id]); }
+export async function productById(id: string) { return one<Product>('SELECT * FROM products WHERE id=$1', [id]); }
+export async function productsByIds(ids: string[]) { return ids.length ? q<Product>('SELECT * FROM products WHERE id = ANY($1)', [ids]) : []; }
+export const WORK: Record<string, [string, string]> = { rest: ['Resting or very light', 'Walks, a few times a week'], light: ['Light', '1 to 3 sessions a week'], medium: ['Medium', '4 to 5 sessions a week'], intense: ['Intense', 'Daily, or competing'] };
