@@ -7,12 +7,12 @@ const WORK = ['rest', 'light', 'medium', 'intense']; const NEEDS = ['winter_cond
 const clean = (s: any, n = 60) => String(s ?? '').trim().slice(0, n);
 const num = (v: any, lo: number, hi: number) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= lo && n <= hi ? n : null; };
 export async function POST(req: Request) {
-  const u = await needUser(); if (!u) return bad('Please log in.', 401);
+  const u = await needUser(); if (!u) return bad('Bitte melde dich an.', 401);
   const b = await body(req);
   const free = [b.freeText, b.horseName, b.breed].map(x => clean(x, 400)).join(' ');
   const flag = redFlag(free); if (flag) { await logIncident(u.id, null, 'onboarding', flag); return NextResponse.json({ redFlag: flag }); }
-  const name = clean(b.horseName, 40); if (!name) return bad('Please give your horse a name.');
-  if (!WORK.includes(b.work)) return bad('Please pick a workload.');
+  const name = clean(b.horseName, 40); if (!name) return bad('Bitte gib deinem Pferd einen Namen.');
+  if (!WORK.includes(b.work)) return bad('Bitte wähle die Arbeitsbelastung.');
   const height = num(b.height, 80, 200); const age = num(b.age, 0, 45);
   const weight = num(b.weight, 100, 1000) ?? (height ? Math.round(height * 3.4) : null);
   await q('UPDATE users SET name=$2, level=$3, consent_personalisation=$4, consent_health=false, consent_marketing=$5, onboarded=true WHERE id=$1', [u.id, clean(b.userName, 40) || null, clean(b.level, 30) || null, b.consentPersonalisation === true, b.consentMarketing === true]);

@@ -9,7 +9,7 @@ import { Logo } from './Logo';
 export function BrandBar() { return <div className="brandbar"><Logo width={170} tone="on-blue" small /></div>; }
 export function Pill({ kind, children, icon }: { kind: string; children: React.ReactNode; icon?: string }) { return <span className={`pill ${kind}`}>{icon && <Icon d={icon} size={14} color="currentColor" sw={2.2} />}{children}</span>; }
 export function TabBar({ active, horse }: { active: string; horse?: number }) {
-  const t: [string, string, string][] = [['feed', 'Feed', D.feed], ['ask', 'Ask', D.chat], ['stable', 'Stable', D.home]];
-  return <nav className="tabs" aria-label="Main"><div>{t.map(([k, l, d]) => <Link key={k} href={`/${k}${horse ? `?h=${horse}` : ''}`} className={`tab${active === k ? ' on' : ''}`} aria-current={active === k ? 'page' : undefined}><Icon d={d} size={24} color={active === k ? '#1536B8' : '#3A4470'} />{l}</Link>)}</div></nav>;
+  const t: [string, string, string][] = [['feed', 'Feed', D.feed], ['ask', 'Fragen', D.chat], ['stable', 'Stall', D.home]];
+  return <nav className="tabs" aria-label="Hauptmenü"><div>{t.map(([k, l, d]) => <Link key={k} href={`/${k}${horse ? `?h=${horse}` : ''}`} className={`tab${active === k ? ' on' : ''}`} aria-current={active === k ? 'page' : undefined}><Icon d={d} size={24} color={active === k ? '#1536B8' : '#3A4470'} />{l}</Link>)}</div></nav>;
 }
 export async function post(url: string, data: any) { const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) }); let j: any = {}; try { j = await r.json(); } catch {} return { ok: r.ok, ...j }; }

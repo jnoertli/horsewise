@@ -33,6 +33,9 @@ On every start the app creates its tables, a session secret, and loads the sampl
 ## Not in this version
 Open creator uploads, native apps, in-app checkout (the flow is designed; build it after legal review), health records, comments.
 
+## Language
+The app is in Swiss standard German (du-form, ss instead of ß). Content, labels, errors, and the red-flag phrases (German and English) are all German-first. The red-flag list and the vet-screen wording are demos and must be reviewed by a vet before launch. English can be added later; strings are currently inline in the components.
+
 ## Corporate design
 Follows the brand guide "The Equinsider: Brand-Guide": Koppelblau `#1536B8` and Hafergelb `#FFD21F` carry the brand, Himmel `#CFE0FF`, Tinte `#0A1440` and Weiss accompany. Fonts: Bricolage Grotesque 800/700 for headlines, Instrument Sans for text. Flat square edges (only avatars are round). The horse head replaces the first I of the wordmark (`src/components/Logo.tsx`; below 200 px width the version without eyes and nostrils is used). No green, because green belongs to EQX.
 One deliberate exception: the vet emergency screen uses a red (`#B42318`), because urgency must not look like the rest of the app.

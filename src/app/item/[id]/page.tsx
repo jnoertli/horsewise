@@ -11,13 +11,13 @@ export default async function ItemPage({ params, searchParams }: { params: { id:
   const prods = await productsByIds(it.product_ids);
   return <main className="app">
     <BrandBar />
-    <Link className="link" href={`/feed?h=${searchParams.h || ''}`}><Icon d={D.back} size={18} color="#1536B8" /> Back to feed</Link>
-    <div className={`cover ${coverClass(it.cover)}`} style={{ height: 200 }}><div className="horse"><Horse size={90} color={coverHorse(it.cover)} /></div><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}><Pill kind="ai" icon={D.spark}>AI-assisted</Pill><Pill kind="draft">Draft: not vet reviewed</Pill></div><div className="t" style={{ top: 60 }}><small>{it.topic}</small><div>{it.title}</div></div></div>
+    <Link className="link" href={`/feed?h=${searchParams.h || ''}`}><Icon d={D.back} size={18} color="#1536B8" /> Zurück zum Feed</Link>
+    <div className={`cover ${coverClass(it.cover)}`} style={{ height: 200 }}><div className="horse"><Horse size={90} color={coverHorse(it.cover)} /></div><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}><Pill kind="ai" icon={D.spark}>KI-unterstützt</Pill><Pill kind="draft">Entwurf: nicht tierärztlich geprüft</Pill></div><div className="t" style={{ top: 60 }}><small>{it.topic}</small><div>{it.title}</div></div></div>
     <div className="card">{it.body.map((p, i) => <p key={i} style={{ margin: i ? '10px 0 0' : 0 }}>{p}</p>)}</div>
-    <h2 style={{ fontSize: 15 }}>Sources</h2>
+    <h2 style={{ fontSize: 15 }}>Quellen</h2>
     <ul className="small">{it.sources.map((s, i) => <li key={i}>{s.title}</li>)}</ul>
     {prods.map(p => <Link key={p.id} className="btn outline" style={{ marginTop: 8 }} href={`/product/${p.id}?h=${searchParams.h || ''}&item=${it.id}`}><Icon d={D.bag} color="#1536B8" /> {p.name}</Link>)}
-    <p className="small muted">This is general information, not veterinary advice. If your horse seems unwell, call your vet.</p>
+    <p className="small muted">Das ist allgemeine Information und keine tierärztliche Beratung. Wirkt dein Pferd krank, ruf deine Tierärztin oder deinen Tierarzt an.</p>
     <TabBar active="feed" horse={Number(searchParams.h) || undefined} />
   </main>;
 }

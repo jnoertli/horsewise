@@ -1,8 +1,8 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict';
 import { redFlag } from '../src/lib/safety.ts'; import { rank } from '../src/lib/rank.ts';
 test('red flags', () => {
-  for (const t of ['she is rolling and sweating', 'my horse has colic', 'he cannot stand up', 'she stopped eating since yesterday', 'bleeding heavily from a deep cut']) assert.ok(redFlag(t), t);
-  for (const t of ['what should I feed in winter', 'how do I read a feed label', 'coat shine tips']) assert.equal(redFlag(t), null, t);
+  for (const t of ['Meine Stute wälzt sich und schwitzt stark', 'Ich glaube, er hat eine Kolik', 'Das Pferd kann nicht mehr aufstehen', 'Sie hat seit gestern nichts gefressen', 'Er blutet stark am Bein', 'Verdacht auf Hufrehe', 'Es atmet schwer und schnell', 'she is rolling and sweating', 'my horse has colic', 'he cannot stand up', 'she stopped eating since yesterday', 'bleeding heavily from a deep cut']) assert.ok(redFlag(t), t);
+  for (const t of ['Was soll ich im Winter füttern?', 'Wie lese ich ein Futteretikett?', 'Tipps für glänzendes Fell', 'Ist Heu im Winter genug?', 'what should I feed in winter', 'how do I read a feed label', 'coat shine tips']) assert.equal(redFlag(t), null, t);
 });
 const horse = { id: 1, name: 'Luna', work_level: 'medium', housing: 'box', feeds: ['hay', 'pellets'], breed: null, age: 9 };
 const mk = (id: string, o: any = {}) => ({ id, topic: 'X · Y', title: id, need_keys: [], seasons: [], work_levels: [], housing: [], tags: [], quality: .9, prior: .5, product_ids: [], ...o });
