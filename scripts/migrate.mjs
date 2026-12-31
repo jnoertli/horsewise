@@ -3,10 +3,11 @@ import { readFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { products, items } from '../db/seed.mjs';
 const url = (process.env.DATABASE_URL || '').trim();
-if (!url) { console.error('DATABASE_URL is empty or missing. On Railway: Variables > New Variable > pick the Postgres reference.'); process.exit(1); }
+// Never block startup: the web server must come up so /health can explain what is wrong.
+if (!url) { console.error('[migrate] DATABASE_URL is empty or missing. On Railway: web service > Variables > New Variable > DATABASE_URL > reference ${{Postgres.DATABASE_URL}}. Starting without a database.'); process.exit(0); }
 const ssl = /sslmode=require/.test(url) ? { rejectUnauthorized: false } : undefined;
 const pool = new pg.Pool({ connectionString: url, ssl });
-try {
+for (let attempt = 1; attempt <= 6; attempt++) try {
   await pool.query(readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8'));
   await pool.query("INSERT INTO settings(key,value) VALUES('session_secret',$1) ON CONFLICT DO NOTHING", [randomBytes(32).toString('hex')]);
   for (const p of products) await pool.query(
@@ -18,4 +19,7 @@ try {
      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) ON CONFLICT (id) DO UPDATE SET topic=EXCLUDED.topic,title=EXCLUDED.title,body=EXCLUDED.body,need_keys=EXCLUDED.need_keys,seasons=EXCLUDED.seasons,work_levels=EXCLUDED.work_levels,housing=EXCLUDED.housing,tags=EXCLUDED.tags,quality=EXCLUDED.quality,prior=EXCLUDED.prior,sources=EXCLUDED.sources,product_ids=EXCLUDED.product_ids,cover=EXCLUDED.cover`,
     [c.id,c.topic,c.title,c.body,c.need_keys,c.seasons,c.work_levels,c.housing,c.tags,c.quality,c.prior,JSON.stringify(c.sources),c.product_ids,c.cover]);
   console.log('migrate ok: %d products, %d items', products.length, items.length);
-} catch (e) { console.error('migrate failed:', e.message); process.exit(1); } finally { await pool.end(); }
+  break;
+} catch (e) { console.error(`[migrate] attempt ${attempt} failed:`, e.message); if (attempt < 6) await new Promise(r => setTimeout(r, 4000)); }
+await pool.end();
+process.exit(0);
