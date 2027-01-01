@@ -1,0 +1,12 @@
+{
+  "rotationY": 90,
+  "spots": [
+    { "region": "maul",      "p": [0.975, 0.78, 0.5] },
+    { "region": "genick",    "p": [0.83, 0.95, 0.5] },
+    { "region": "atemwege",  "p": [0.56, 0.52, 0.05] }, { "region": "atemwege", "p": [0.56, 0.52, 0.95] },
+    { "region": "ruecken",   "p": [0.4, 0.69, 0.5] },
+    { "region": "verdauung", "p": [0.29, 0.47, 0.06] }, { "region": "verdauung", "p": [0.29, 0.47, 0.94] },
+    { "region": "gelenke",   "p": [0.63, 0.27, 0.19] }, { "region": "gelenke", "p": [0.63, 0.27, 0.81] }, { "region": "gelenke", "p": [0.13, 0.3, 0.21] }, { "region": "gelenke", "p": [0.13, 0.3, 0.79] },
+    { "region": "hufe",      "p": [0.66, 0.03, 0.2] }, { "region": "hufe", "p": [0.66, 0.03, 0.8] }
+  ]
+}

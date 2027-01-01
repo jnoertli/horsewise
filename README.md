@@ -55,6 +55,10 @@ The app is in Swiss standard German (du-form, ss instead of ß). Content, labels
 Follows the brand guide "The Equinsider: Brand-Guide": Koppelblau `#1536B8` and Hafergelb `#FFD21F` carry the brand, Himmel `#CFE0FF`, Tinte `#0A1440` and Weiss accompany. Fonts: Bricolage Grotesque 800/700 for headlines, Instrument Sans for text. Flat square edges (only avatars are round). The horse head replaces the first I of the wordmark (`src/components/Logo.tsx`; below 200 px width the version without eyes and nostrils is used). No green, because green belongs to EQX.
 One deliberate exception: the vet emergency screen uses a red (`#B42318`), because urgency must not look like the rest of the app.
 
+## 3D-Pferd
+
+Stall-Tab mit antippbarem 3D-Pferd, optional mit eigenem Modell und Fell aus dem Foto: [docs/3d-model.md](docs/3d-model.md).
+
 ## Buffer
 
 Beiträge aus Buffer (Instagram) landen als Entwurf im Feed und gehen erst nach Freigabe unter `/admin/content` live. Einrichtung, Caption-Format und Tags: [docs/buffer.md](docs/buffer.md).
