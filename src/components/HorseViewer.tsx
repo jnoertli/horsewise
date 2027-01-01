@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 export type Gait = 'stehen' | 'schritt';
-import { PRESETS, type CoatSpec } from '@/lib/coat';
+import { PRESETS, hasFace, type CoatSpec } from '@/lib/coat';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -119,6 +119,42 @@ function stride(phi: number, front: boolean) {
   return { hip, flex };
 }
 
+
+// Abzeichen direkt im Material des Modells: keine Texturbearbeitung nötig. Koordinaten relativ zur Modellbox (x Länge, y Höhe, z Breite, rechts = größeres z).
+const MARK_UNI = { uMin: { value: new THREE.Vector3() }, uMax: { value: new THREE.Vector3() }, uLegs: { value: new THREE.Vector4() }, uFace: { value: new THREE.Vector4() }, uFlags: { value: new THREE.Vector2() } };
+function addMarks(mt: THREE.MeshStandardMaterial) {
+  mt.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, MARK_UNI);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP; varying vec3 vN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position; vN = normal;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vP; varying vec3 vN; uniform vec3 uMin; uniform vec3 uMax; uniform vec4 uLegs; uniform vec4 uFace; uniform vec2 uFlags;`).replace('#include <map_fragment>', `#include <map_fragment>
+      {
+        vec3 sz = uMax - uMin; vec3 q = vec3((vP.z - uMin.z) / sz.z, (vP.y - uMin.y) / sz.y, (uMax.x - vP.x) / sz.x);
+        float nz = fract(sin(dot(q.xy * 53.0 + q.zz * 17.0, vec2(12.9898, 78.233))) * 43758.5453); float nz2 = fract(sin(dot(floor(q.xy * 90.0), vec2(4.1, 7.7))) * 9731.31);
+        float jag = uFlags.y * ((nz2 - 0.5) * 0.05 + (nz - 0.5) * 0.012);
+        float white = 0.0;
+        // Beine: nur unterhalb des Bauchs; Vorderbeine bei x 0.5..0.8, Hinterbeine bei x 0.09..0.3; links = kleineres z
+        bool front = q.x > 0.45 && q.x < 0.82; bool hind = q.x > 0.09 && q.x < 0.34;
+        if (q.y < 0.36 && (front || hind)) {
+          float lv = front ? (q.z < 0.5 ? uLegs.x : uLegs.y) : (q.z < 0.5 ? uLegs.z : uLegs.w);
+          float top = lv < 0.5 ? -1.0 : lv < 1.5 ? 0.075 : lv < 2.5 ? 0.125 : lv < 3.5 ? 0.2 : 0.285;
+          white = max(white, smoothstep(top + jag + 0.012, top + jag - 0.012, q.y) * step(0.0, top));
+        }
+        // Gesicht
+        if (q.x > 0.76 && q.y > 0.55) {
+          float d = abs(q.z - 0.5); float face = vN.y * 0.73 + vN.z * 0.68; float onFace = smoothstep(0.1, 0.35, face);
+          float w = uFace.y; float stripe = 0.0;
+          if (w > 0.0) { float e = 0.885 + (uFlags.y * (nz2 - 0.5) * 0.02); stripe = smoothstep(w + 0.01 + jag * 0.4, w - 0.008, d) * step(e, q.x) * step(q.x, 0.99); if (uFlags.x > 0.5) stripe *= 1.0 - step(0.925, q.x) * step(q.x, 0.95); }
+          vec2 sd = vec2((q.x - 0.842) / 0.03, d / 0.05); float star = uFace.x > 0.5 ? smoothstep(1.0, 0.7, length(sd)) : 0.0;
+          float snip = uFace.z > 0.5 ? smoothstep(0.052, 0.04, d) * step(0.955, q.x) * step(q.x, 0.995) : 0.0;
+          float bald = uFace.w > 0.5 ? smoothstep(0.19, 0.16, d + jag * 0.5) * step(0.81, q.x) * step(q.x, 0.995) : 0.0;
+          white = max(white, max(max(stripe, star), max(snip, bald)) * onFace);
+        }
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.82, 0.75), clamp(white, 0.0, 1.0));
+      }`);
+  };
+  mt.needsUpdate = true;
+}
 export type ModelInfo = { animated: boolean } | null;
 // Standardpunkte für ein fremdes Modell relativ zur Modellbox (x = Länge, Blick nach +x, y = Höhe, z = Breite). Überschreibbar in public/models/horse.json.
 const DEF_SPOTS: { region: string; p: [number, number, number] }[] = [
@@ -176,6 +212,7 @@ export default function HorseViewer({ selected, onSelect, gait, coat, onModel }:
         let b = new THREE.Box3().setFromObject(wrap, true); const sz = b.getSize(new THREE.Vector3()); wrap.scale.setScalar((cfg.length || 2.6) / Math.max(sz.x, sz.z, 0.001)); wrap.updateMatrixWorld(true);
         b = new THREE.Box3().setFromObject(wrap, true); wrap.position.set(0.2 - (b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); wrap.updateMatrixWorld(true); box = new THREE.Box3().setFromObject(wrap, true);
         wrap.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; const mt = m.material as THREE.MeshStandardMaterial; if (mt && mt.isMeshStandardMaterial) { mats.push(mt); mt.envMapIntensity = 1; } } });
+        { const lb = new THREE.Box3(); obj.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.computeBoundingBox(); if (m.geometry.boundingBox) lb.union(m.geometry.boundingBox); } }); MARK_UNI.uMin.value.copy(lb.min); MARK_UNI.uMax.value.copy(lb.max); mats.forEach(addMarks); }
         // Durchschnittsfarbe der Farbtextur: damit ein anderes Fell als Faktor darauf gerechnet werden kann
         const img: any = mats.find(m => m.map)?.map?.image; if (img) { try { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d') as CanvasRenderingContext2D; g.drawImage(img, 0, 0, 64, 64); const d = g.getImageData(0, 0, 64, 64).data; let r = 0, gg = 0, bb = 0, n = 0; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 128) continue; const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]); if (mx < 70 || (mx - mn) / mx < 0.25) continue; /* nur Fell: ohne dunkle Mähne und Beine, ohne Grau */ r += d[i]; gg += d[i + 1]; bb += d[i + 2]; n++; } if (n) avg = new THREE.Color().setRGB(r / n / 255, gg / n / 255, bb / n / 255, THREE.SRGBColorSpace); } catch { /* Textur nicht lesbar: dann kein Umfärben */ } }
         scene.remove(H.horse); spotGroups.forEach(g => g.parent?.remove(g)); spotGroups.length = 0; spotMeshes.length = 0; scene.add(wrap); root = wrap; model = true;
@@ -208,11 +245,11 @@ export default function HorseViewer({ selected, onSelect, gait, coat, onModel }:
       raf = requestAnimationFrame(loop); const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
       if (lastCoat !== ct.current) {
         lastCoat = ct.current; const c = lastCoat;
-        if (model) { // Modell: Fell als Faktor auf die vorhandene Farbtextur. Blesse und Socken gibt es nur beim eigenen Pferd.
+        if (model) { // Modell: Fell als Faktor auf die vorhandene Farbtextur. Abzeichen im Material (addMarks).
           const f = c === PRESETS.braun ? new THREE.Color(1, 1, 1) : new THREE.Color().setHex(c.body, THREE.SRGBColorSpace); const k = new THREE.Color(1, 1, 1);
           if (c !== PRESETS.braun) { k.r = Math.min(2.2, Math.max(0.25, f.r / Math.max(avg.r, 0.02))); k.g = Math.min(2.2, Math.max(0.25, f.g / Math.max(avg.g, 0.02))); k.b = Math.min(2.2, Math.max(0.25, f.b / Math.max(avg.b, 0.02))); }
-          mats.forEach(m => m.color.copy(k));
-        } else { coatMat.color.setHex(c.body); coatPlain.color.setHex(c.body); pointsMat.color.setHex(c.points); H.blaze.visible = c.blaze; const map = [2, 0, 3, 1]; c.socks.forEach((on, k) => { H.socks[map[k]].visible = on; }); }
+          mats.forEach(m => m.color.copy(k)); MARK_UNI.uLegs.value.set(c.legs[0], c.legs[1], c.legs[2], c.legs[3]); MARK_UNI.uFace.value.set(c.face.star ? 1 : 0, [0, 0.018, 0.04, 0.075][c.face.stripe], c.face.snip ? 1 : 0, c.face.bald ? 1 : 0); MARK_UNI.uFlags.value.set(c.face.broken ? 1 : 0, c.jagged ? 1 : 0);
+        } else { coatMat.color.setHex(c.body); coatPlain.color.setHex(c.body); pointsMat.color.setHex(c.points); H.blaze.visible = hasFace(c.face); H.blaze.scale.z = c.face.bald ? 3 : [1, 0.6, 1, 1.7][c.face.stripe]; const map = [2, 0, 3, 1]; c.legs.forEach((lv, k) => { const g = H.socks[map[k]]; g.visible = lv > 0; g.scale.y = [1, 0.45, 1, 1.6, 2.4][lv]; }); }
       }
       if (!debug && !controls.autoRotate && pause && performance.now() > pause && !reduce) { controls.autoRotate = true; pause = 0; }
       const target = gt.current === 'schritt' && !reduce ? 1 : 0; w += (target - w) * Math.min(1, dt * 3); phase = (phase + (dt / 1.7) * w) % 1;

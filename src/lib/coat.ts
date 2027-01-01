@@ -1,13 +1,24 @@
 // Fellprofil für das 3D-Pferd. Reine Funktionen ohne Browser-APIs, damit sie getestet werden können.
-export type Socks = [boolean, boolean, boolean, boolean]; // vorne links, vorne rechts, hinten links, hinten rechts (aus Sicht des Pferdes)
-export type CoatSpec = { body: number; points: number; blaze: boolean; socks: Socks };
+// Abzeichen. Beine: 0 keine, 1 Fessel, 2 Socke, 3 halbhoch, 4 Strumpf (bis zum Gelenk).
+export type LegMark = 0 | 1 | 2 | 3 | 4;
+export type Legs = [LegMark, LegMark, LegMark, LegMark]; // vorne links, vorne rechts, hinten links, hinten rechts (aus Sicht des Pferdes)
+export const LEG_NAMES = ['Keine', 'Fessel', 'Socke', 'Halbhoch', 'Strumpf'];
+export const LEG_POS = ['Vorne links', 'Vorne rechts', 'Hinten links', 'Hinten rechts'];
+// Gesicht: Stern, Streifen (0 keiner, 1 schmal, 2 mittel, 3 breit), Schnippe (Nase), Laterne (ganzes Gesicht weiss)
+export type Stripe = 0 | 1 | 2 | 3;
+export type Face = { star: boolean; stripe: Stripe; broken: boolean; snip: boolean; bald: boolean };
+export const STRIPE_NAMES = ['Kein Streifen', 'Schmal', 'Mittel', 'Breit'];
+export type CoatSpec = { body: number; points: number; face: Face; legs: Legs; jagged: boolean };
+export const NO_FACE: Face = { star: false, stripe: 0, broken: false, snip: false, bald: false };
+export const NO_LEGS: Legs = [0, 0, 0, 0];
 export type Preset = 'braun' | 'fuchs' | 'schimmel';
 export const PRESETS: Record<Preset, CoatSpec> = {
-  braun: { body: 0x7a4a2c, points: 0x1c130e, blaze: false, socks: [false, false, false, false] },
-  fuchs: { body: 0xa4582a, points: 0x6e3718, blaze: false, socks: [false, false, false, false] },
-  schimmel: { body: 0xd2d2cf, points: 0x9b9b99, blaze: false, socks: [false, false, false, false] },
+  braun: { body: 0x7a4a2c, points: 0x1c130e, face: NO_FACE, legs: NO_LEGS, jagged: false },
+  fuchs: { body: 0xa4582a, points: 0x6e3718, face: NO_FACE, legs: NO_LEGS, jagged: false },
+  schimmel: { body: 0xd2d2cf, points: 0x9b9b99, face: NO_FACE, legs: NO_LEGS, jagged: false },
 };
 export const PRESET_NAME: Record<Preset, string> = { braun: 'Brauner', fuchs: 'Fuchs', schimmel: 'Schimmel' };
+export const hasFace = (f: Face) => f.star || f.stripe > 0 || f.snip || f.bald;
 
 type RGB = [number, number, number];
 export const toHex = ([r, g, b]: RGB) => (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(b);
@@ -32,15 +43,19 @@ export function coatFromPick(rgb: RGB, kind: 'body' | 'mane'): number {
   const [h, s, l] = rgbToHsl(rgb); const lo = kind === 'mane' ? 0.05 : 0.1;
   return toHex(hslToRgb([h, Math.min(s, 0.75), Math.min(Math.max(l, lo), 0.88)]));
 }
-/** Fesseln und Unterbeine: Bei Braunen und Rappen sind sie dunkel (wie die Mähne), sonst wie die Mähne getönt. */
-export function buildCoat(body: number, mane: number, blaze: boolean, socks: Socks): CoatSpec { return { body, points: mane, blaze, socks }; }
+export const buildCoat = (base: CoatSpec, body: number, mane: number): CoatSpec => ({ ...base, body, points: mane });
 
 const KEY = (horseId: number) => `eq_coat_${horseId}`;
 export function parseCoat(raw: string | null): CoatSpec | null {
   try {
-    if (!raw) return null; const j = JSON.parse(raw); const ok = (n: any) => Number.isInteger(n) && n >= 0 && n <= 0xffffff;
-    if (!ok(j.body) || !ok(j.points) || !Array.isArray(j.socks) || j.socks.length !== 4) return null;
-    return { body: j.body, points: j.points, blaze: !!j.blaze, socks: j.socks.map(Boolean) as Socks };
+    if (!raw) return null; const j = JSON.parse(raw); const ok = (n: any) => Number.isInteger(n) && n >= 0 && n <= 0xffffff; const lvl = (n: any): LegMark => (Number.isInteger(n) && n >= 0 && n <= 4 ? n : 0) as LegMark;
+    if (!ok(j.body) || !ok(j.points)) return null;
+    if (Array.isArray(j.legs) && j.legs.length === 4 && j.face && typeof j.face === 'object') { // aktuelles Format
+      const f = j.face; const st = Number.isInteger(f.stripe) && f.stripe >= 0 && f.stripe <= 3 ? f.stripe : 0;
+      return { body: j.body, points: j.points, face: { star: !!f.star, stripe: st as Stripe, broken: !!f.broken, snip: !!f.snip, bald: !!f.bald }, legs: j.legs.map(lvl) as Legs, jagged: !!j.jagged };
+    }
+    if (Array.isArray(j.socks) && j.socks.length === 4) return { body: j.body, points: j.points, face: { ...NO_FACE, stripe: j.blaze ? 2 : 0 }, legs: j.socks.map((x: any) => (x ? 2 : 0)) as Legs, jagged: false }; // altes Format (erste Version)
+    return null;
   } catch { return null; }
 }
 export const loadCoat = (id: number) => { try { return parseCoat(localStorage.getItem(KEY(id))); } catch { return null; } };

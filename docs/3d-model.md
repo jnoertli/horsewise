@@ -24,8 +24,8 @@ Der Stall zeigt ein 3D-Pferd zum Antippen. Es gibt zwei Quellen:
 
 - **Ohne Skelett und Animation** (wie aktuell): Das Pferd steht, atmet leicht und lässt sich drehen. «Im Schritt» wird ausgeblendet.
 - **Mit Skelett und Clips:** Idle und Gang werden überblendet.
-- **Fell aus dem Foto:** Beim eigenen Pferd werden Fell, Mähne, Blesse und Socken gesetzt. Beim Modell wird die Fellfarbe als Faktor auf die vorhandene Textur gerechnet. Blesse und Socken gehen dort nicht, dafür müsste man sie in die Textur malen. Weisse und graue Pferde werden nur ungefähr getroffen.
+- **Fell und Abzeichen:** Farbe kommt aus dem Foto. Abzeichen (Streifen schmal/mittel/breit, unterbrochen, Stern, Schnippe, Laterne; pro Bein keine/Fessel/Socke/halbhoch/Strumpf; gezackte Ränder) werden direkt im Material des Modells berechnet (`addMarks` in `HorseViewer.tsx`), brauchen also keine Texturbearbeitung. Die Lage der Zonen ist auf das aktuelle Modell abgestimmt (Kopf bei x 0.76 bis 1, Beine unter y 0.36). Bei einem anderen Modell müssen diese Werte im Shader angepasst werden. Beim einfachen Pferd werden Streifen und Beine nur angedeutet. Weisse und graue Grundfarben werden nur ungefähr getroffen.
 
 ## Foto → Aussehen
 
-Im Stall: «So sieht <Name> aus: Foto nutzen». Das Foto wird nur im Browser gelesen und nie hochgeladen. Du tippst auf Fell und Mähne, die App liest die Farbe. Gespeichert werden nur die Farben (im Browser, `localStorage`), nie das Foto. Es ist keine KI-Erkennung: Das Pferd wird nicht aus dem Foto nachgebaut.
+Im Stall: «So sieht <Name> aus: Foto nutzen». Das Foto wird nur im Browser gelesen und nie hochgeladen. Du tippst auf Fell und Mähne (oder wählst die Abzeichen per Auswahl), die App liest die Farbe. Gespeichert werden nur die Farben (im Browser, `localStorage`), nie das Foto. Es ist keine KI-Erkennung: Das Pferd wird nicht aus dem Foto nachgebaut.
