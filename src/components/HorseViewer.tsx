@@ -4,6 +4,8 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
 export type Gait = 'stehen' | 'schritt';
 export type Coat = 'braun' | 'fuchs' | 'schimmel';
@@ -109,8 +111,16 @@ function stride(phi: number, front: boolean) {
   return { hip, flex };
 }
 
-export default function HorseViewer({ selected, onSelect, gait, coat }: { selected: string | null; onSelect: (id: string) => void; gait: Gait; coat: Coat }) {
-  const mount = useRef<HTMLDivElement>(null); const sel = useRef(selected); const cb = useRef(onSelect); const gt = useRef(gait); const ct = useRef(coat);
+// Standardpunkte für ein fremdes Modell, relativ zur Modellbox (x = Länge, y = Höhe, z = Breite), Blick nach +x. Überschreibbar in public/models/horse.json.
+const DEF_SPOTS: { region: string; p: [number, number, number]; bone?: string }[] = [
+  { region: 'maul', p: [0.99, 0.66, 0.5] }, { region: 'genick', p: [0.86, 0.93, 0.5] }, { region: 'atemwege', p: [0.62, 0.58, 0.9] }, { region: 'atemwege', p: [0.62, 0.58, 0.1] },
+  { region: 'ruecken', p: [0.42, 0.8, 0.5] }, { region: 'verdauung', p: [0.34, 0.5, 0.9] }, { region: 'verdauung', p: [0.34, 0.5, 0.1] },
+  { region: 'gelenke', p: [0.7, 0.3, 0.8] }, { region: 'gelenke', p: [0.7, 0.3, 0.2] }, { region: 'gelenke', p: [0.12, 0.34, 0.8] }, { region: 'gelenke', p: [0.12, 0.34, 0.2] },
+  { region: 'hufe', p: [0.7, 0.03, 0.8] }, { region: 'hufe', p: [0.7, 0.03, 0.2] },
+];
+
+export default function HorseViewer({ selected, onSelect, gait, coat, onModel }: { selected: string | null; onSelect: (id: string) => void; gait: Gait; coat: Coat; onModel?: (has: boolean) => void }) {
+  const mount = useRef<HTMLDivElement>(null); const onModelRef = useRef(onModel); onModelRef.current = onModel; const sel = useRef(selected); const cb = useRef(onSelect); const gt = useRef(gait); const ct = useRef(coat);
   sel.current = selected; cb.current = onSelect; gt.current = gait; ct.current = coat;
   useEffect(() => {
     const el = mount.current; if (!el) return;
@@ -129,12 +139,41 @@ export default function HorseViewer({ selected, onSelect, gait, coat }: { select
     const floor = new THREE.Mesh(new THREE.CircleGeometry(2.6, 64), new THREE.ShadowMaterial({ opacity: 0.28 })); floor.rotation.x = -Math.PI / 2; floor.position.set(0.1, 0.002, 0); floor.receiveShadow = true; scene.add(floor);
     const disc = new THREE.Mesh(new THREE.CircleGeometry(2.1, 64), new THREE.MeshBasicMaterial({ color: 0xaec6f3, transparent: true, opacity: 0.55 })); disc.rotation.x = -Math.PI / 2; disc.position.set(0.1, 0.001, 0); scene.add(disc);
     const dotMat = new THREE.MeshBasicMaterial({ color: 0xffd21f }), haloMat = new THREE.MeshBasicMaterial({ color: 0xffd21f, transparent: true, opacity: 0.35, depthWrite: false });
-    const spotMeshes: { m: THREE.Mesh; halo: THREE.Mesh; pick: THREE.Mesh; region: string }[] = [];
-    for (const d of H.spotDefs) {
-      const g = new THREE.Group(); g.position.set(...d.p); const m = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 12), dotMat), halo = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 12), haloMat);
-      const pick = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pick.userData.region = d.region;
-      [m, halo, pick].forEach(o => { o.userData.spot = true; o.castShadow = false; }); g.add(halo, m, pick); d.parent.add(g); spotMeshes.push({ m, halo, pick, region: d.region });
-    }
+    const spotMeshes: { m: THREE.Mesh; halo: THREE.Mesh; pick: THREE.Mesh; region: string }[] = []; const spotGroups: THREE.Group[] = [];
+    const mkSpots = (defs: { region: string; parent: THREE.Object3D; p: [number, number, number] }[]) => {
+      for (const d of defs) {
+        const g = new THREE.Group(); g.position.set(...d.p); const m = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 12), dotMat), halo = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 12), haloMat);
+        const pick = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); pick.userData.region = d.region;
+        [m, halo, pick].forEach(o => { o.userData.spot = true; o.castShadow = false; }); g.add(halo, m, pick); d.parent.add(g); spotGroups.push(g); spotMeshes.push({ m, halo, pick, region: d.region });
+      }
+    };
+    const clearSpots = () => { spotGroups.forEach(g => g.parent?.remove(g)); spotGroups.length = 0; spotMeshes.length = 0; };
+    mkSpots(H.spotDefs);
+    let root: THREE.Object3D = H.horse, model = false, disposed = false, mixer: THREE.AnimationMixer | null = null, box = new THREE.Box3(); const actions: { idle?: THREE.AnimationAction; walk?: THREE.AnimationAction } = {}; let single = false, cur: THREE.AnimationAction | undefined;
+    const debug = new URLSearchParams(location.search).has('spots'); let dbg: HTMLDivElement | null = null;
+    // Optional: ein lizenziertes Modell aus public/models/horse.glb (+ horse.json). Fehlt es, bleibt das selbst gebaute Pferd.
+    (async () => {
+      try {
+        const head = await fetch('/models/horse.glb', { method: 'HEAD' }); if (!head.ok || disposed) return;
+        const cfg: any = await fetch('/models/horse.json').then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+        const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder); const gltf = await loader.loadAsync('/models/horse.glb'); if (disposed) return;
+        const obj = gltf.scene; obj.rotation.y = ((cfg.rotationY || 0) * Math.PI) / 180; const wrap = new THREE.Group(); wrap.add(obj);
+        let b = new THREE.Box3().setFromObject(wrap); const sz = b.getSize(new THREE.Vector3()); wrap.scale.setScalar((cfg.length || 2.6) / Math.max(sz.x, sz.z, 0.001)); wrap.updateMatrixWorld(true);
+        b = new THREE.Box3().setFromObject(wrap); wrap.position.set(0.2 - (b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); wrap.updateMatrixWorld(true); box = new THREE.Box3().setFromObject(wrap);
+        wrap.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; } });
+        scene.remove(H.horse); clearSpots(); scene.add(wrap); root = wrap; model = true; onModelRef.current?.(true);
+        const bs = box.getSize(new THREE.Vector3()); controls.target.set(0.2, bs.y * 0.5, 0);
+        const bones: Record<string, THREE.Object3D> = {}; obj.traverse(o => { if (o.name) bones[o.name] = o; });
+        mkSpots((cfg.spots || DEF_SPOTS).map((d: any) => { const wp = new THREE.Vector3(box.min.x + d.p[0] * bs.x, box.min.y + d.p[1] * bs.y, box.min.z + d.p[2] * bs.z); const bone = d.bone && bones[d.bone]; if (bone) { const lp = bone.worldToLocal(wp.clone()); return { region: d.region, parent: bone, p: [lp.x, lp.y, lp.z] as [number, number, number] }; } return { region: d.region, parent: scene, p: [wp.x, wp.y, wp.z] as [number, number, number] }; }));
+        const clips = gltf.animations; if (clips.length) {
+          mixer = new THREE.AnimationMixer(obj); const find = (name: string | undefined, re: RegExp) => clips.find(c => (name ? c.name === name : re.test(c.name)));
+          const idle = find(cfg.clips?.idle, /idle|stand|breath/i), walk = find(cfg.clips?.walk, /walk|schritt/i);
+          if (idle || walk) { if (idle) actions.idle = mixer.clipAction(idle); if (walk) actions.walk = mixer.clipAction(walk); } else { single = true; actions.walk = mixer.clipAction(clips[0]); }
+          cur = actions.idle || actions.walk; cur?.play();
+        }
+        if (debug) { dbg = document.createElement('div'); dbg.style.cssText = 'position:absolute;left:6px;top:6px;background:#0A1440;color:#fff;font:12px monospace;padding:6px 8px;max-width:90%'; dbg.textContent = 'Punkte-Modus: tippe aufs Modell'; el.appendChild(dbg); }
+      } catch (e) { console.warn('Kein 3D-Modell geladen, das eigene Pferd bleibt.', e); }
+    })();
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableZoom = false; controls.enablePan = false; controls.target.set(0.3, 1.1, 0); controls.minPolarAngle = Math.PI / 2.9; controls.maxPolarAngle = Math.PI / 2.0; controls.autoRotate = !reduce; controls.autoRotateSpeed = 0.9;
     renderer.domElement.style.touchAction = 'pan-y'; camera.position.set(2.9, 1.8, 4.8);
@@ -147,7 +186,9 @@ export default function HorseViewer({ selected, onSelect, gait, coat }: { select
       if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8 || performance.now() - down.t > 600) { down = null; return; } down = null;
       const r = renderer.domElement.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
       const hit = ray.intersectObjects(spotMeshes.map(s => s.pick), false)[0]; if (!hit) return;
-      const blocked = ray.intersectObject(H.horse, true).find(h => !h.object.userData.spot); if (blocked && blocked.distance < hit.distance - 0.06) return;
+      if (debug && model) { const m = ray.intersectObject(root, true).find(h => !h.object.userData.spot); if (m && dbg) { const bs = box.getSize(new THREE.Vector3()); const q = m.point.clone().sub(box.min); dbg.textContent = `p: [${(q.x / bs.x).toFixed(2)}, ${(q.y / bs.y).toFixed(2)}, ${(q.z / bs.z).toFixed(2)}]`; } return; }
+      const hit0 = ray.intersectObjects(spotMeshes.map(s => s.pick), false)[0]; if (!hit0) return;
+      const blocked = ray.intersectObject(root, true).find(h => !h.object.userData.spot); if (blocked && blocked.distance < hit.distance - 0.06) return;
       cb.current(hit.object.userData.region);
     };
     renderer.domElement.addEventListener('pointerdown', onDown); renderer.domElement.addEventListener('pointerup', onUp);
