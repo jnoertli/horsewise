@@ -5,6 +5,10 @@ Der Stall zeigt ein 3D-Pferd zum Antippen. Es gibt zwei Quellen:
 1. **Eigenes Pferd (Standard).** Im Code gebaut (`src/components/HorseViewer.tsx`), mit Gang und Blinzeln. Immer vorhanden.
 2. **Eigenes Modell.** Liegt unter `public/models/horse.glb` eine Datei, lädt die App sie und zeigt sie statt des eigenen Pferdes. Fehlt die Datei oder lädt sie nicht, bleibt das eigene Pferd. Mit `?model=0` hinter der Adresse lässt sich das Modell zum Vergleich abschalten.
 
+## Aktuelles Modell
+
+`public/models/horse.glb`: vom Projektinhaber bereitgestellt, Nutzung in der App von ihm bestätigt. Die genaue Quelle und der Lizenztext sind hier noch nicht festgehalten. Bitte nachtragen (Quelle, Lizenz, Datum), bevor die App öffentlich beworben wird.
+
 ## Modell einsetzen
 
 1. **Lizenz klären, bevor die Datei ins Repo kommt.** Das Repo `jnoertli/horsewise` ist öffentlich, die Datei wäre für alle herunterladbar. Gebraucht wird: Nutzung in einer Web-App, kommerziell, Weitergabe der Datei als Teil der App. Bei KI-erzeugten Modellen (z. B. Meshy, Tripo) hängt das vom Tarif und den AGB des Dienstes ab. Quelle und Lizenz bitte hier festhalten.
