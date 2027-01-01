@@ -26,6 +26,9 @@ export default function FeedClient({ horse, horses, items, season, paused }: { h
       {list.map((it, idx) => <section className="reel" data-i={idx} key={it.id} aria-label={it.title}>
         <div className="media">
           {it.kind === 'video' && it.video ? <ReelVideo src={it.video} poster={it.poster} title={it.title} active={idx === i} muted={muted} onSound={() => setMuted(!muted)} />
+            : it.kind === 'image' && it.poster ? <div className="cover" style={{ height: '100%', padding: 0, background: '#0A1440' }}><img src={it.poster} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} /><div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg,rgba(10,20,64,.15),rgba(10,20,64,.85))' }} />
+              <div style={{ position: 'absolute', left: 14, top: 14, display: 'flex', gap: 6, flexWrap: 'wrap', paddingRight: 70 }}>{it.ai && <Pill kind="ai" icon={D.spark}>KI-unterstützt</Pill>}{!it.reviewed && <Pill kind="draft">Entwurf: nicht tierärztlich geprüft</Pill>}</div>
+              <div className="t" style={{ top: 'auto', bottom: 70 }}><small>{it.topic}</small><div>{it.title}</div></div></div>
             : <div className={`cover ${coverClass(it.cover)}`} style={{ height: '100%' }}><div className="horse"><Horse size={120} color={coverHorse(it.cover)} /></div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', paddingRight: 70 }}>{it.ai && <Pill kind="ai" icon={D.spark}>KI-unterstützt</Pill>}{!it.reviewed && <Pill kind="draft">Entwurf: nicht tierärztlich geprüft</Pill>}</div>
               <div style={{ position: 'absolute', right: 12, top: 12 }} className="pill sample">Muster</div>

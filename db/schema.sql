@@ -44,3 +44,16 @@ ALTER TABLE content_items ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 't
 ALTER TABLE content_items ADD COLUMN IF NOT EXISTS video_url text;
 ALTER TABLE content_items ADD COLUMN IF NOT EXISTS poster_url text;
 ALTER TABLE content_items ADD COLUMN IF NOT EXISTS ai_assisted boolean NOT NULL DEFAULT true;
+ALTER TABLE content_items ADD COLUMN IF NOT EXISTS source text NOT NULL DEFAULT 'editorial';
+ALTER TABLE content_items ADD COLUMN IF NOT EXISTS external_id text;
+ALTER TABLE content_items ADD COLUMN IF NOT EXISTS published boolean NOT NULL DEFAULT true;
+ALTER TABLE content_items ADD COLUMN IF NOT EXISTS publish_at timestamptz;
+ALTER TABLE content_items ADD COLUMN IF NOT EXISTS archived boolean NOT NULL DEFAULT false;
+ALTER TABLE content_items ADD COLUMN IF NOT EXISTS caption text;
+ALTER TABLE content_items ADD COLUMN IF NOT EXISTS media jsonb NOT NULL DEFAULT '[]';
+ALTER TABLE content_items ADD COLUMN IF NOT EXISTS ext_link text;
+ALTER TABLE content_items ADD COLUMN IF NOT EXISTS buffer_status text;
+ALTER TABLE content_items ADD COLUMN IF NOT EXISTS edited boolean NOT NULL DEFAULT false;
+ALTER TABLE content_items ADD COLUMN IF NOT EXISTS upstream_changed boolean NOT NULL DEFAULT false;
+CREATE UNIQUE INDEX IF NOT EXISTS content_items_ext ON content_items(source, external_id) WHERE external_id IS NOT NULL;
+ALTER TABLE content_items ADD COLUMN IF NOT EXISTS synced_at timestamptz;
